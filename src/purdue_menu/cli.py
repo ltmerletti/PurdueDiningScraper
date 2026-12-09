@@ -6,13 +6,13 @@ import argparse
 import sys
 import asyncio
 import json
+import httpx
 import requests
 
 from .utils import format_statistics, save_menu_data
 from .mcp.tools import tool_find_dishes, tool_get_open_locations, tool_get_court_menu
 
 try:
-    from fastapi.testclient import TestClient
     from .api import app
     USE_LOCAL_API = True
 except ImportError:
@@ -21,8 +21,12 @@ except ImportError:
 
 def call_api_local(request_data: dict):
     """Call the API locally (in-process, no HTTP overhead)."""
-    client = TestClient(app)
-    response = client.post("/api/menus", json=request_data)
+    async def post():
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://local") as client:
+            return await client.post("/api/menus", json=request_data, timeout=600)
+
+    response = asyncio.run(post())
 
     if response.status_code != 200:
         raise Exception(f"API error: {response.status_code} - {response.text}")
@@ -139,7 +143,7 @@ def main():
         else:
             print("Scraping completed successfully.")
 
-        output_file = f"{args.output}.json"
+        output_file = args.output if args.output.endswith(".json") else f"{args.output}.json"
         menu_data = result.get("data", {})
         save_menu_data(menu_data, output_file, for_llm=args.for_llm)
         print(f"Saved to {output_file}")
