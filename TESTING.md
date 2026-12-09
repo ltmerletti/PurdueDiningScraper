@@ -32,7 +32,7 @@ python -m pytest --disable-socket --allow-unix-socket
 uv pip compile requirements-ci.in --python-version 3.11 --universal --upgrade --output-file requirements-ci.txt
 ```
 
-Keep the MCP dependency below 2 until the server is migrated from the MCP 1.x FastMCP API. Dependabot opens grouped monthly Python and GitHub Actions update PRs; those updates must pass CI before merging.
+Keep the MCP dependency below 2 until the server is migrated from the MCP 1.x FastMCP API. Dependabot opens monthly GitHub Actions update PRs. It doesn't handle the uv-compiled `requirements-ci.txt`, so refresh Python pins with the command above, then run the CI steps before merging. GitHub security alerts still cover the Python dependencies.
 
 The separate `Purdue API compatibility` workflow runs Wednesdays at 14:17 UTC and can be started manually. It makes at most three public API requests: locations, one court's menu using the current Indianapolis date, and one item when available. It also exercises the existing menu parser. Closed courts and unpublished menus are valid; HTTP failures or incompatible response shapes fail this workflow. It does not run as a pull request check, so an upstream outage does not block normal CI.
 

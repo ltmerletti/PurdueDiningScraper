@@ -1,13 +1,8 @@
 version: 2
+# Python version updates are not configured here. Dependabot can't regenerate the
+# uv-compiled requirements-ci.txt (it drops the platform markers), so its pip PRs
+# always failed `pip check`. Refresh Python pins with the uv command in TESTING.md.
 updates:
-  - package-ecosystem: pip
-    directory: /
-    schedule:
-      interval: monthly
-    open-pull-requests-limit: 3
-    groups:
-      python-dependencies:
-        patterns: ['*']
   - package-ecosystem: github-actions
     directory: /
     schedule:
